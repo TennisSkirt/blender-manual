@@ -114,6 +114,15 @@
   .ctl{width:100%;max-width:var(--maxw);display:flex;align-items:center;gap:10px}
   .btn{flex:none;height:32px;min-width:32px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px/1 var(--jp);cursor:pointer}
   .btn:hover{border-color:#4a4f5a}
+  .spd{position:relative;flex:none}
+  .spdmenu{position:absolute;bottom:calc(100% + 6px);right:0;min-width:78px;padding:4px;background:#1f2228;border:1px solid #454a55;border-radius:10px;
+    box-shadow:0 12px 30px rgba(0,0,0,.55);display:none;z-index:8}
+  .spdmenu.on{display:block}
+  .spdmenu button{display:block;width:100%;height:30px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 13px/1 var(--jp);font-variant-numeric:tabular-nums;cursor:pointer}
+  .spdmenu button:hover{background:#2c3038}
+  .spdmenu button.on{background:var(--acc);color:#1a1206}
+  body.compact .spdmenu{left:0;right:auto}
+  body.compact .spdmenu button{height:27px;font-size:12px}
   .btn.ico svg{width:14px;height:14px;display:block;margin:auto;fill:currentColor}
   #rew,#fwd{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .flash{position:absolute;top:50%;width:calc(var(--s)*9);height:calc(var(--s)*9);margin-top:calc(var(--s)*-4.5);border-radius:50%;background:rgba(0,0,0,.6);color:#fff;
@@ -197,7 +206,7 @@
     <button class="btn" id="fwd">+5</button>
     <button class="btn ico" id="next"><svg viewBox="0 0 16 16"><path d="M11.5 2.5h2v11h-2zM2.5 2.5v11l8-5.5z"/></svg></button>
     <div class="prog" id="prog"></div>
-    <button class="btn" id="speed" title="재생 속도">1×</button>
+    <div class="spd"><button class="btn" id="speed" aria-haspopup="true">1×</button><div class="spdmenu" id="spdmenu"></div></div>
     <button class="btn" id="lang" title="설명 언어 / 説明の言語">日本語</button>
   </div>
 </div>
@@ -686,9 +695,17 @@ stage.onclick = e => { const now = performance.now(), side = fracX(stage, e) < .
   $('play').onclick(); tapAt = now; tapSide = side; };
 $('prev').onclick = () => { const s = scene(); seek((t - SCENES[s].t0 > 1200 || s===0) ? SCENES[s].t0 : SCENES[s-1].t0); };
 $('next').onclick = () => { const s = scene(); if (s < SCENES.length-1) seek(SCENES[s+1].t0); };
-const SP = [1,1.5,0.6]; let spi = 0; $('speed').onclick = () => { spi=(spi+1)%SP.length; speed=SP[spi]; $('speed').textContent = speed+'×'; };
-addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight'){ e.preventDefault(); e.shiftKey ? $('next').onclick() : skip(5); } else if (e.code==='ArrowLeft'){ e.preventDefault(); e.shiftKey ? $('prev').onclick() : skip(-5); } });
-window.__manual = { seek, setPlay, fit, skip, get playing(){return playing;}, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
+// playback speed: pick from a list (remembered per device); < and > step through it
+const SP = [0.5,0.75,1,1.25,1.5,2], spm = $('spdmenu');
+spm.innerHTML = SP.slice().reverse().map(v=>`<button type="button" data-v="${v}">${v}×</button>`).join('');
+function setSpeed(v){ speed = v; $('speed').textContent = v+'×'; [...spm.children].forEach(b=>b.classList.toggle('on', +b.dataset.v===v)); try { localStorage.setItem('bm_speed', v); } catch(e){} }
+spm.onclick = e => { const b = e.target.closest('button'); if (b){ setSpeed(+b.dataset.v); spm.classList.remove('on'); } };
+$('speed').onclick = () => spm.classList.toggle('on');
+// a tap elsewhere only closes the list (it must not also toggle play)
+document.addEventListener('click', e => { if (spm.classList.contains('on') && !e.target.closest('.spd')){ spm.classList.remove('on'); e.stopPropagation(); e.preventDefault(); } }, true);
+{ let v = 1; try { v = +localStorage.getItem('bm_speed') || 1; } catch(e){} setSpeed(SP.includes(v) ? v : 1); }
+addEventListener('keydown', e => { if (e.key==='>' || e.key==='<'){ const i = SP.indexOf(speed) + (e.key==='>' ? 1 : -1); if (SP[i]) setSpeed(SP[i]); } else if (e.key==='Escape') spm.classList.remove('on'); else if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight'){ e.preventDefault(); e.shiftKey ? $('next').onclick() : skip(5); } else if (e.code==='ArrowLeft'){ e.preventDefault(); e.shiftKey ? $('prev').onclick() : skip(-5); } });
+window.__manual = { seek, setPlay, fit, skip, get playing(){return playing;}, get speed(){return speed;}, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
 
 preload().then(() => { $('loader').classList.add('off'); render(true); requestAnimationFrame(tick); });
 })();
