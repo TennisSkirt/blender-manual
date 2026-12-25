@@ -114,13 +114,20 @@
   .ctl{width:100%;max-width:var(--maxw);display:flex;align-items:center;gap:10px}
   .btn{flex:none;height:32px;min-width:32px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px/1 var(--jp);cursor:pointer}
   .btn:hover{border-color:#4a4f5a}
+  .btn.ico svg{width:14px;height:14px;display:block;margin:auto;fill:currentColor}
+  #rew,#fwd{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .flash{position:absolute;top:50%;width:calc(var(--s)*9);height:calc(var(--s)*9);margin-top:calc(var(--s)*-4.5);border-radius:50%;background:rgba(0,0,0,.6);color:#fff;
+    font:800 calc(var(--s)*3.1)/calc(var(--s)*9) var(--jp);text-align:center;opacity:0}
+  .flash.l{left:9%} .flash.r{right:9%}
+  .flash.on{animation:flash .6s ease-out}
+  @keyframes flash{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
   .btn.play{background:var(--acc);border-color:var(--acc);color:#1a1206;min-width:44px}
   .prog{flex:1;display:flex;gap:3px;height:32px;align-items:center}
   .seg{position:relative;height:8px;background:#2a2d34;border-radius:4px;cursor:pointer;overflow:hidden;transition:height .12s}
   .seg:hover{height:14px}
   .seg i{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc)}
   .seg.done i{width:100%;background:#8a5a2c}
-  @media (max-width:700px){ .brand .sub{display:none} .cap{height:auto;min-height:74px} .cap .jp{font-size:16px} .cap .ko{font-size:13px} .cap .no{font-size:24px;width:34px} }
+  @media (max-width:700px){ .ctl{flex-wrap:wrap} .prog{flex:1 0 100%;order:-1;height:20px} .brand .sub{display:none} .cap{height:auto;min-height:74px} .cap .jp{font-size:16px} .cap .ko{font-size:13px} .cap .no{font-size:24px;width:34px} }
   /* phone: landscape-only layout — stage left, caption + controls in a side column (portrait is rotated in fit()) */
   body.compact{display:block}
   body.compact .app{position:fixed;left:0;top:0;transform-origin:0 0;display:grid;grid-template-columns:var(--maxw) minmax(0,1fr);
@@ -134,10 +141,10 @@
   body.compact .cap .jp{font-size:calc(var(--cf,12.5px)*1.14)}
   body.compact .cap .ko{font-size:var(--cf,12.5px);line-height:1.5}
   body.compact .cap .ko kbd{font-size:calc(var(--cf,12.5px)*.86);padding:1px 4px}
-  body.compact .ctl{grid-area:ctl;max-width:none;flex-wrap:wrap;gap:6px}
+  body.compact .ctl{grid-area:ctl;max-width:none;flex-wrap:wrap;gap:6px 4px}
   body.compact .prog{flex:1 0 100%;order:-1;height:16px;gap:2px}
-  body.compact .btn{height:30px;min-width:30px;padding:0 7px;font-size:12px}
-  body.compact .btn.play{min-width:38px}
+  body.compact .btn{height:30px;min-width:28px;padding:0 6px;font-size:12px}
+  body.compact .btn.play{min-width:36px}
   body.compact .tip{display:none}
   .tip{position:fixed;transform:translate(-50%,-130%);background:#000;color:#fff;font:600 12px/1 var(--jp);padding:6px 8px;border-radius:6px;pointer-events:none;opacity:0;white-space:nowrap;z-index:9}
 </style>
@@ -173,6 +180,7 @@
       </div>
       <div class="keys" id="keys"></div>
       <div class="buf" id="buf">読み込み中…</div>
+      <div class="flash" id="flash"></div>
     </div>
     <div class="loader" id="loader"><div>読み込み中… <span id="pct">0</span>%</div><div class="bar"><i id="pbar"></i></div></div>
   </div>
@@ -183,9 +191,11 @@
   </div>
 
   <div class="ctl">
-    <button class="btn" id="prev" title="이전 단계 (←)">◀</button>
-    <button class="btn play" id="play" title="재생/정지 (Space)">❚❚</button>
-    <button class="btn" id="next" title="다음 단계 (→)">▶</button>
+    <button class="btn ico" id="prev"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h2v11h-2zM13.5 2.5v11L5.5 8z"/></svg></button>
+    <button class="btn" id="rew">−5</button>
+    <button class="btn play" id="play">❚❚</button>
+    <button class="btn" id="fwd">+5</button>
+    <button class="btn ico" id="next"><svg viewBox="0 0 16 16"><path d="M11.5 2.5h2v11h-2zM2.5 2.5v11l8-5.5z"/></svg></button>
     <div class="prog" id="prog"></div>
     <button class="btn" id="speed" title="재생 속도">1×</button>
     <button class="btn" id="lang" title="설명 언어 / 説明の言語">日本語</button>
@@ -515,31 +525,35 @@ function applyLang(){
   $('sheetp').textContent = ja ? '今日使った操作だけ覚えれば、たいていの形は作れます。' : '오늘 쓴 조작만 기억하면 웬만한 모양은 만들 수 있어요.';
   $('sheetgrid').innerHTML = SHEET.map(r=>`<div class="row"><kbd>${r[0]}</kbd><div>${r[1]}${ja?'':`<small>${r[2]}</small>`}</div></div>`).join('');
   $('lang').textContent = ja ? '한국어' : '日本語';
-  $('prev').title = ja ? '前のステップ (←)' : '이전 단계 (←)'; $('next').title = ja ? '次のステップ (→)' : '다음 단계 (→)';
+  $('prev').title = ja ? '前のステップ (Shift+←)' : '이전 단계 (Shift+←)'; $('next').title = ja ? '次のステップ (Shift+→)' : '다음 단계 (Shift+→)';
+  $('rew').title = ja ? '5秒戻る (←)' : '5초 뒤로 (←)'; $('fwd').title = ja ? '5秒進む (→)' : '5초 앞으로 (→)';
   $('play').title = ja ? '再生/停止 (Space)' : '재생/정지 (Space)'; $('speed').title = ja ? '再生速度' : '재생 속도';
 }
 applyLang();
 $('lang').onclick = () => { LANG = LANG==='ja' ? 'ko' : 'ja'; try { localStorage.setItem('bm_lang', LANG); } catch(e){} applyLang(); render(true); };
 const prog=$('prog');
 SCENES.forEach((s,i)=>{ const d=document.createElement('div'); d.className='seg'; d.style.flex=(s.t1-s.t0)+' 1 0'; d.innerHTML='<i></i>';
-  d.addEventListener('click',()=>seek(s.t0)); d.addEventListener('mousemove',e=>{tip.textContent=`${String(i).padStart(2,'0')}  ${s.jp}`;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1;});
+  d.addEventListener('click',e=>{ const r=d.getBoundingClientRect(), len=ROT?r.height:r.width, k=fracX(d,e); seek(s.t0 + (len<24||k<.08 ? 0 : Math.min(.995,k))*(s.t1-s.t0)); }); d.addEventListener('mousemove',e=>{tip.textContent=`${String(i).padStart(2,'0')}  ${s.jp}`;tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1;});
   d.addEventListener('mouseleave',()=>tip.style.opacity=0); prog.appendChild(d); s.el=d; });
 const tip=$('tip');
+// horizontal position (0..1) of a pointer event inside an element, in the app's own orientation
+function fracX(el, e){ const r = el.getBoundingClientRect(); return ROT ? (e.clientY - r.top)/r.height : (e.clientX - r.left)/r.width; }
 
 // layout: fit stage into viewport
+let ROT = false; // app turned 90° (phone held upright)
 const TOUCH = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPod|Mobile/.test(navigator.userAgent);
 function fit(){
   const iw = innerWidth, ih = innerHeight, R = 2940/1798, root = document.documentElement.style, app = $('app');
   // phones: always a landscape layout; held upright, the whole app is turned 90° so the picture stays large
   const small = Math.min(iw,ih) < 520, rot = small && TOUCH && ih > iw, compact = small && (rot || iw > ih);
-  const W = rot ? ih : iw, H = rot ? iw : ih;
+  const W = rot ? ih : iw, H = rot ? iw : ih; ROT = rot;
   let w;
   if (compact){
     w = Math.max(240, Math.min(W - 16 - 10 - 172, (H - 16)*R));
     app.style.width = W+'px'; app.style.height = H+'px';
     app.style.transform = rot ? `translate(${iw}px,0) rotate(90deg)` : 'none';
   } else {
-    const availH = ih - 22 - 26 - 74 - 32 - 8*3 - 6, availW = iw - 28;
+    const availH = ih - 22 - 26 - 74 - 32 - 8*3 - 6 - (iw <= 700 ? 28 : 0), availW = iw - 28;
     w = Math.max(320, Math.min(availW, availH*R, 1700));
     app.style.width = app.style.height = app.style.transform = '';
   }
@@ -662,12 +676,19 @@ function setPlay(p){ playing = p; $('play').textContent = p ? '❚❚' : '▶︎
 function seek(tt){ t = Math.max(0, Math.min(TOTAL-1, tt)); drawn=''; render(true); }
 function scene(){ return beats[beatAt(t)].si; }
 $('play').onclick = () => { if (!playing && t >= TOTAL-2) seek(0); setPlay(!playing); };
-stage.onclick = () => $('play').onclick();
+function skip(d){ seek(t + d*1000); const f = $('flash'); f.textContent = (d<0?'−':'+') + Math.abs(d); f.className = 'flash ' + (d<0?'l':'r'); void f.offsetWidth; f.classList.add('on'); }
+$('rew').onclick = () => skip(-5); $('fwd').onclick = () => skip(5);
+// one tap = play/pause; a second quick tap on the same half undoes that and skips 5 s (left = back, right = forward); keep tapping to keep skipping
+let tapAt = 0, tapSide = 0, skipAt = 0, skipSide = 0;
+stage.onclick = e => { const now = performance.now(), side = fracX(stage, e) < .5 ? -1 : 1;
+  if (side === skipSide && now - skipAt < 700){ skip(side*5); skipAt = now; return; }
+  if (side === tapSide && now - tapAt < 320){ setPlay(!playing); skip(side*5); skipAt = now; skipSide = side; tapAt = 0; return; }
+  $('play').onclick(); tapAt = now; tapSide = side; };
 $('prev').onclick = () => { const s = scene(); seek((t - SCENES[s].t0 > 1200 || s===0) ? SCENES[s].t0 : SCENES[s-1].t0); };
 $('next').onclick = () => { const s = scene(); if (s < SCENES.length-1) seek(SCENES[s+1].t0); };
 const SP = [1,1.5,0.6]; let spi = 0; $('speed').onclick = () => { spi=(spi+1)%SP.length; speed=SP[spi]; $('speed').textContent = speed+'×'; };
-addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight') $('next').onclick(); else if (e.code==='ArrowLeft') $('prev').onclick(); });
-window.__manual = { seek, setPlay, fit, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
+addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight'){ e.preventDefault(); e.shiftKey ? $('next').onclick() : skip(5); } else if (e.code==='ArrowLeft'){ e.preventDefault(); e.shiftKey ? $('prev').onclick() : skip(-5); } });
+window.__manual = { seek, setPlay, fit, skip, get playing(){return playing;}, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
 
 preload().then(() => { $('loader').classList.add('off'); render(true); requestAnimationFrame(tick); });
 })();
