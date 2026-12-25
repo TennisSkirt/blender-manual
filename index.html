@@ -126,8 +126,16 @@
   .btn.ico svg{width:14px;height:14px;display:block;margin:auto;fill:currentColor}
   #rew,#fwd{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .flash{position:absolute;top:50%;width:calc(var(--s)*9);height:calc(var(--s)*9);margin-top:calc(var(--s)*-4.5);border-radius:50%;background:rgba(0,0,0,.6);color:#fff;
-    font:800 calc(var(--s)*3.1)/calc(var(--s)*9) var(--jp);text-align:center;opacity:0}
-  .flash.l{left:9%} .flash.r{right:9%}
+    font:800 calc(var(--s)*3.1)/1 var(--jp);display:flex;align-items:center;justify-content:center;opacity:0}
+  .flash svg{width:42%;height:42%;fill:#fff}
+  .flash.l{left:9%} .flash.r{right:9%} .flash.c{left:50%;margin-left:calc(var(--s)*-4.5)}
+  .paused{position:absolute;left:50%;top:5%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--s)*.55);white-space:nowrap;background:rgba(0,0,0,.74);color:#fff;
+    font:700 max(12px,calc(var(--s)*1.3))/1 var(--ko);padding:max(6px,calc(var(--s)*.6)) max(10px,calc(var(--s)*1.1)) max(6px,calc(var(--s)*.6)) max(8px,calc(var(--s)*.9));border-radius:99px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 calc(var(--s)*.4) calc(var(--s)*1.4) rgba(0,0,0,.45);opacity:0;transition:opacity .12s}
+  .paused.on{opacity:1;transition:opacity .2s .28s}
+  .paused svg{width:max(12px,calc(var(--s)*1.35));height:max(12px,calc(var(--s)*1.35));fill:var(--acc);flex:none}
+  .stage{transition:box-shadow .2s}
+  .stage.is-paused{box-shadow:0 0 0 2px var(--acc),0 18px 50px rgba(0,0,0,.5)}
+  .paused b{font-weight:700}
   .flash.on{animation:flash .6s ease-out}
   @keyframes flash{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
   .btn.play{background:var(--acc);border-color:var(--acc);color:#1a1206;min-width:44px}
@@ -189,6 +197,7 @@
       </div>
       <div class="keys" id="keys"></div>
       <div class="buf" id="buf">読み込み中…</div>
+      <div class="paused" id="paused"><svg viewBox="0 0 16 16"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/></svg><b id="pausedtx"></b></div>
       <div class="flash" id="flash"></div>
     </div>
     <div class="loader" id="loader"><div>読み込み中… <span id="pct">0</span>%</div><div class="bar"><i id="pbar"></i></div></div>
@@ -533,7 +542,7 @@ function applyLang(){
                             : '사람 모양 피규어 하나를, 빈 화면에서 렌더링까지.<br>실제 블렌더 조작 화면을 그대로 따라가는 기초 매뉴얼';
   $('sheetp').textContent = ja ? '今日使った操作だけ覚えれば、たいていの形は作れます。' : '오늘 쓴 조작만 기억하면 웬만한 모양은 만들 수 있어요.';
   $('sheetgrid').innerHTML = SHEET.map(r=>`<div class="row"><kbd>${r[0]}</kbd><div>${r[1]}${ja?'':`<small>${r[2]}</small>`}</div></div>`).join('');
-  $('lang').textContent = ja ? '한국어' : '日本語';
+  $('lang').textContent = ja ? '한국어' : '日本語'; $('pausedtx').textContent = ja ? '一時停止' : '일시정지';
   $('prev').title = ja ? '前のステップ (Shift+←)' : '이전 단계 (Shift+←)'; $('next').title = ja ? '次のステップ (Shift+→)' : '다음 단계 (Shift+→)';
   $('rew').title = ja ? '5秒戻る (←)' : '5초 뒤로 (←)'; $('fwd').title = ja ? '5秒進む (→)' : '5초 앞으로 (→)';
   $('play').title = ja ? '再生/停止 (Space)' : '재생/정지 (Space)'; $('speed').title = ja ? '再生速度' : '재생 속도';
@@ -681,10 +690,13 @@ function tick(ts){
   render(false);
   requestAnimationFrame(tick);
 }
-function setPlay(p){ playing = p; $('play').textContent = p ? '❚❚' : '▶︎'; }
+function setPlay(p){ playing = p; $('play').textContent = p ? '❚❚' : '▶︎'; $('paused').classList.toggle('on', !p); stage.classList.toggle('is-paused', !p); }
+const ICON = { play:'<svg viewBox="0 0 16 16"><path d="M4.5 2.5v11L14 8z"/></svg>', pause:'<svg viewBox="0 0 16 16"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/></svg>' };
+function flashIcon(k){ const f = $('flash'); f.innerHTML = ICON[k]; f.className = 'flash c'; void f.offsetWidth; f.classList.add('on'); }
 function seek(tt){ t = Math.max(0, Math.min(TOTAL-1, tt)); drawn=''; render(true); }
 function scene(){ return beats[beatAt(t)].si; }
-$('play').onclick = () => { if (!playing && t >= TOTAL-2) seek(0); setPlay(!playing); };
+$('play').onclick = () => { if (t >= TOTAL-2){ seek(0); setPlay(true); flashIcon('play'); return; } // at the end: any press replays
+  setPlay(!playing); flashIcon(playing ? 'play' : 'pause'); };
 function skip(d){ seek(t + d*1000); const f = $('flash'); f.textContent = (d<0?'−':'+') + Math.abs(d); f.className = 'flash ' + (d<0?'l':'r'); void f.offsetWidth; f.classList.add('on'); }
 $('rew').onclick = () => skip(-5); $('fwd').onclick = () => skip(5);
 // one tap = play/pause; a second quick tap on the same half undoes that and skips 5 s (left = back, right = forward); keep tapping to keep skipping
