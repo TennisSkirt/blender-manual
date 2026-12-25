@@ -77,6 +77,7 @@
 
   .sheet{position:absolute;right:4%;top:7%;bottom:9%;width:44%;opacity:0;transition:opacity .6s;display:flex;flex-direction:column;justify-content:center}
   .sheet.on{opacity:1}
+  .sheet{transform-origin:0 50%}
   .sheet h2{font:800 calc(var(--s)*3.2)/1.1 var(--jp);margin:0 0 calc(var(--s)*.6)}
   .sheet h2 i{font-style:normal;color:var(--acc)}
   .sheet p{font:500 calc(var(--s)*1.25)/1.5 var(--ko);color:#c9ced8;margin:0 0 calc(var(--s)*1.4)}
@@ -163,13 +164,104 @@
   body.compact .btn{height:30px;min-width:28px;padding:0 6px;font-size:12px}
   body.compact .btn.play{min-width:36px}
   body.compact .tip{display:none}
+  /* scenario picker (header) */
+  .scbtn{flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px;height:26px;max-width:46%;padding:0 10px 0 9px;border-radius:99px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font:600 13px/1 var(--ko);cursor:pointer}
+  .scbtn:hover{border-color:#4a4f5a}
+  .scbtn b{color:var(--acc);font:800 13px/1 var(--jp);font-variant-numeric:tabular-nums}
+  .scbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scbtn svg{flex:none;width:9px;height:6px;fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  body.compact .scbtn{display:none}
+  @media (max-width:700px){ .scbtn span{display:none} }
+
+  /* centre line overlay (mirror axis) */
+  .vline{position:absolute;width:0;border-left:calc(var(--s)*.24) dashed #7fd0ff;opacity:0;filter:drop-shadow(0 0 calc(var(--s)*.25) rgba(0,0,0,.8))}
+  .vline .tag{position:absolute;left:0;bottom:calc(100% + var(--s)*.4);transform:translateX(-50%);white-space:nowrap;background:#7fd0ff;color:#06202e;
+    font:700 calc(var(--s)*1.15)/1 var(--jp);padding:calc(var(--s)*.38) calc(var(--s)*.75);border-radius:calc(var(--s)*.5)}
+
+  /* finale: on to the next scenario */
+  .nextsc{align-self:flex-start;margin-top:calc(var(--s)*1.5);display:inline-flex;align-items:center;gap:calc(var(--s)*.7);border:0;border-radius:99px;background:var(--acc);color:#1a1206;
+    font:700 calc(var(--s)*1.2)/1 var(--ko);padding:calc(var(--s)*.8) calc(var(--s)*1.3);cursor:pointer;pointer-events:none}
+  .sheet.on .nextsc{pointer-events:auto}
+  .nextsc small{font:700 calc(var(--s)*1.05)/1 var(--jp);background:rgba(26,18,6,.14);padding:calc(var(--s)*.3) calc(var(--s)*.6);border-radius:99px}
+  .nextsc span{font-weight:800}
+  .sm .nextsc{margin-top:calc(var(--s)*.8);font-size:calc(var(--s)*1.05);padding:calc(var(--s)*.55) calc(var(--s)*1)}
+  .sm .nextsc small{font-size:calc(var(--s)*.95)}
+
+  /* quick list: a page tucked behind the right edge */
+  .app{position:relative;overflow:hidden;overflow:clip}   /* the tucked-away page must not widen the page (phones would zoom out) */
+  .drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,calc(100% - 46px));z-index:20;transform:translateX(100%);transition:transform .3s cubic-bezier(.22,.8,.24,1);pointer-events:none}
+  .drawer.on{transform:none}
+  .dtab{position:absolute;right:100%;top:50%;margin-top:-46px;width:30px;height:92px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+    background:#22252b;border:1px solid #454a55;border-right:0;border-radius:10px 0 0 10px;color:var(--ink);cursor:pointer;pointer-events:auto;box-shadow:-6px 0 18px rgba(0,0,0,.35)}
+  .dtab:hover{background:#2b2f37}
+  .dtab svg{flex:none;width:10px;height:14px;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+  .drawer.on .dtab svg{transform:rotate(180deg)}
+  .dtab span{writing-mode:vertical-rl;font:700 12px/1 var(--ko);letter-spacing:.14em}
+  .dpanel{position:absolute;inset:0;display:flex;flex-direction:column;background:#17191d;border-left:1px solid #3a3e47;box-shadow:-20px 0 50px rgba(0,0,0,.5);pointer-events:auto;
+    visibility:hidden;transition:visibility 0s .3s}
+  .drawer.on .dpanel{visibility:visible;transition-delay:0s}
+  .dhead{flex:none;display:flex;align-items:center;gap:10px;padding:12px 10px 11px 16px;border-bottom:1px solid var(--line)}
+  .dhead b{font:800 16px/1 var(--ko)}
+  .dcount{margin-left:auto;font:600 12px/1 var(--ko);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .dcount em{font-style:normal;font-weight:800;font-size:14px;color:var(--acc)}
+  .dx{flex:none;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .dx:hover{border-color:#4a4f5a}
+  .dx svg{width:9px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .dbody{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 16px}
+  .dsub{display:flex;align-items:center;gap:7px;font:700 12.5px/1 var(--jp);color:#c9ced8;padding:18px 6px 8px}
+  .dsub::before{content:"";flex:none;width:3px;height:11px;border-radius:2px;background:var(--acc)}
+  .sclist{display:flex;flex-direction:column;gap:6px}
+  .scitem{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font:700 14px/1.25 var(--jp);cursor:pointer}
+  .scitem:hover{border-color:#4a4f5a}
+  .scitem .n{flex:none;font:800 19px/1 var(--jp);color:#6c727d;font-variant-numeric:tabular-nums}
+  .scitem .t{flex:1;min-width:0}
+  .scitem small{display:block;font:500 12px/1.3 var(--ko);color:var(--dim);margin-top:2px}
+  .scitem.on{border-color:var(--acc);cursor:default}
+  .scitem.on .n{color:var(--acc)}
+  .scitem .now{flex:none;font:700 11px/1 var(--ko);color:#1a1206;background:var(--acc);padding:4px 8px;border-radius:99px}
+  .frow{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 6px;border:0;border-bottom:1px solid #24272d;
+    border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+  .frow:hover{background:#20232a}
+  .frow.cur{background:#2b2318;box-shadow:inset 3px 0 0 var(--acc)}
+  .fk{display:flex;flex-wrap:wrap;align-items:center;gap:3px;font:700 11px/1 var(--jp);color:var(--dim)}
+  .fk kbd{font:700 11.5px/1 var(--jp);background:var(--key);color:#15171b;padding:4px 6px;border-radius:5px;box-shadow:0 2px 0 #a9adb6;white-space:nowrap}
+  .fk kbd.m{background:#2a2d34;color:#fff;box-shadow:0 0 0 1px #555b66}
+  .ft{min-width:0;font:700 13.5px/1.25 var(--jp)}
+  .ft small{display:block;font:500 12px/1.35 var(--ko);color:var(--dim);margin-top:2px}
+  .fs{display:flex;align-items:center;gap:6px}
+  .fb{font:700 10px/1 var(--jp);color:var(--dim);border:1px solid #3a3e47;border-radius:4px;padding:2px 4px;font-variant-numeric:tabular-nums}
+  .fc{position:relative;flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #3a3e47}
+  .frow.seen .fc{background:var(--acc);border-color:var(--acc)}
+  .frow.seen .fc::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #1a1206;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .dfoot{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 6px 4px;font:500 12px/1.55 var(--ko);color:var(--dim)}
+  .dfoot button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:none;color:var(--dim);font:600 12px/1 var(--ko);cursor:pointer}
+  .dfoot button:hover{border-color:#4a4f5a;color:var(--ink)}
+  @media (prefers-reduced-motion:reduce){ .drawer,.dtab svg{transition:none} }
+  body.compact header{padding-right:26px;min-height:22px}
+  body.compact .drawer{width:min(330px,60%)}
+  body.compact .dtab{top:5px;margin-top:0;height:26px;border-radius:8px 0 0 8px}
+  body.compact .dtab span{display:none}
+  body.compact .dhead{padding:8px 8px 7px 12px}
+  body.compact .dhead b{font-size:14px}
+  body.compact .dx{width:28px;height:28px}
+  body.compact .dbody{padding:0 8px 12px}
+  body.compact .dsub{padding:13px 4px 6px;font-size:11.5px}
+  body.compact .scitem{padding:7px 9px;font-size:13px}
+  body.compact .scitem small{font-size:11px}
+  body.compact .frow{padding:6px 4px;gap:7px}
+  body.compact .ft{font-size:12.5px}
+  body.compact .ft small{font-size:11px}
+  body.compact .fk kbd{font-size:10.5px;padding:3px 5px}
   .tip{position:fixed;transform:translate(-50%,-130%);background:#000;color:#fff;font:600 12px/1 var(--jp);padding:6px 8px;border-radius:6px;pointer-events:none;opacity:0;white-space:nowrap;z-index:9}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header>
-    <div class="brand">Blender <i>はじめの一歩</i><span class="sub"> · 人型フィギュアを作る</span></div>
+    <div class="brand">Blender <i>はじめの一歩</i></div>
+    <button class="scbtn" id="scbtn" type="button"><b id="scno">01</b><span id="scname"></span><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
     <div class="chapno" id="chapno"></div>
   </header>
 
@@ -178,6 +270,7 @@
       <canvas id="cv" width="1600" height="1004"></canvas>
       <div class="ov" id="ov">
         <div id="calls"></div>
+        <div id="lines"></div>
         <div id="menus"></div>
         <div class="ripple" id="ripple"></div>
         <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15.5 9.2-6.6 1.5 4 7.6-2.9 1.5-4-7.7L4 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
@@ -185,15 +278,16 @@
     </div>
     <div class="hud">
       <div class="veil" id="veil">
-        <div class="k">BLENDER 5.3 · 日本語UI</div>
-        <h1>Blender はじめの一歩</h1>
+        <div class="k" id="veilk">BLENDER 5.3 · 日本語UI</div>
+        <h1 id="veilh">Blender はじめの一歩</h1>
         <p id="veilp"></p>
-        <div class="meta"><span>追加</span><span>移動・回転・スケール</span><span>編集モード</span><span>モディファイアー</span><span>マテリアル</span><span>レンダリング</span></div>
+        <div class="meta" id="veilmeta"><span>追加</span><span>移動・回転・スケール</span><span>編集モード</span><span>モディファイアー</span><span>マテリアル</span><span>レンダリング</span></div>
       </div>
       <div class="sheet" id="sheet">
-        <h2>フィギュア、<i>完成！</i></h2>
+        <h2 id="sheeth">フィギュア、<i>完成！</i></h2>
         <p id="sheetp"></p>
         <div class="grid" id="sheetgrid"></div>
+        <button class="nextsc" id="nextsc" type="button"></button>
       </div>
       <div class="keys" id="keys"></div>
       <div class="buf" id="buf">読み込み中…</div>
@@ -218,6 +312,14 @@
     <div class="spd"><button class="btn" id="speed" aria-haspopup="true">1×</button><div class="spdmenu" id="spdmenu"></div></div>
     <button class="btn" id="lang" title="설명 언어 / 説明の言語">日本語</button>
   </div>
+
+  <aside class="drawer" id="drawer">
+    <button class="dtab" id="dtab" type="button" aria-controls="dpanel" aria-expanded="false"><svg viewBox="0 0 10 14"><path d="M7.5 1.5 2.5 7l5 5.5"/></svg><span id="dtabtx">一覧</span></button>
+    <div class="dpanel" id="dpanel" aria-hidden="true">
+      <div class="dhead"><b id="dttl"></b><span class="dcount" id="dcount"></span><button class="dx" id="dx" type="button"><svg viewBox="0 0 9 12"><path d="M2 1.5 7 6l-5 4.5"/></svg></button></div>
+      <div class="dbody" id="dbody"></div>
+    </div>
+  </aside>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -248,8 +350,8 @@ let FS = 1; // overlay size boost on small stages (set in fit)
 const addMenu = (x,y,item,at=900) => ({at,x,y,title:'追加',items:ADD,arrow:true,pick:0,sub:{items:MESH,pick:MESH.indexOf(item)}});
 const keyAdd = {at:250,k:['Shift','A']};
 
-// ---------- scenario ----------
-const SCENES = [
+// ---------- scenario 1 — 人型フィギュアを作る ----------
+const SCENES_1 = [
  {jp:'Blender はじめの一歩', beats:[
    {d:5200, img:'00_start', intro:true, hideCur:true,
     cap:['人型フィギュアを作りながら基本操作を覚える','블렌더(일본어 UI)를 실제로 조작한 화면입니다. 사람 모양 피규어 하나를 만들면서 꼭 필요한 조작만 순서대로 익혀요.']},
@@ -417,11 +519,11 @@ const SCENES = [
     cap:['フィギュア、完成！','원기둥 5개와 구 3개, 평면 1장. 같은 조작을 반복했을 뿐이에요. 다음엔 손·발·모자를 붙여 보세요.']},
  ]},
 ];
-const SHEET = [['Shift + A','追加','오브젝트 추가'],['X','削除','삭제'],['G','移動','이동'],['R','回転','회전'],['S','スケール','크기'],['X / Y / Z','軸を限定','축 고정'],
+const SHEET_1 = [['Shift + A','追加','오브젝트 추가'],['X','削除','삭제'],['G','移動','이동'],['R','回転','회전'],['S','スケール','크기'],['X / Y / Z','軸を限定','축 고정'],
   ['Tab','編集モード','점·선·면 편집'],['Shift + D','複製','복제'],['A','すべて選択','전체 선택'],['Ctrl + P','ペアレント','부모 설정'],['Z','シェーディング','표시 방식'],['F12','レンダリング','완성 이미지'],['Ctrl + Z','元に戻す','되돌리기'],['Ctrl + S','保存','저장']];
 
 // ---------- 日本語の説明文（キーは各ビートの見出し cap[0]） ----------
-const JA = {
+const JA_1 = {
  '人型フィギュアを作りながら基本操作を覚える':'Blender（日本語UI）を実際に操作した画面です。人型フィギュアをひとつ作りながら、必要な操作だけを順番に覚えます。',
  '画面は4つのエリアでできている':'いちばん広いのが<b>3Dビューポート</b>。モデリングはすべてここで行います。最初は立方体・ライト・カメラが置かれています。',
  'アウトライナー':'シーンに入っているものが一覧で表示されます。名前をクリックしても選択できます。',
@@ -489,6 +591,247 @@ const SUBJA = {
  '왼쪽부터 ワイヤーフレーム · ソリッド · マテリアルプレビュー · レンダー':'左から ワイヤーフレーム · ソリッド · マテリアルプレビュー · レンダー',
 };
 
+// ======================================================================
+//  SCENARIO 2 — ミラーで左右対称に（耳・ひげ・眉を反対側へ）
+// ======================================================================
+Object.assign(UI, { pivot:[38.6,3.2,2.5,2.4], objMenu:[21.9,3.2,4.9,2.4], mirAxis:[90.3,34.8,7.2,2.5], mirObj:[84.9,42.7,13.6,2.5], outNew:[82.6,15.9,17,4.5] });
+const Q = { // A = whole figure, the rest = face close-up
+  originA:[41.1,69.3], earA:[44.05,23.95], axTopA:[41.1,15.8],
+  head:[41.1,52.8], ear:[48.4,34.4], axTop:[41.1,18.6], axBot:[41.1,73], brow:[48.5,48.1],
+};
+const R2 = { earR:[44.4,27.2,7,12.6], earL:[30.6,27.2,9.4,17], browR:[45.4,45.6,6.2,5.4], browL:[35.2,45.9,6.2,4.6], brow0:[45.6,46.1,5.8,4] };
+const PIVOT = ['バウンディングボックスの中心','3Dカーソル','それぞれの原点','中点','アクティブ要素'];
+const pivotMenu = pick => ({at:800,x:36.5,y:6.8,w:19,title:'ピボットポイント',items:PIVOT,pick});
+const ZP = {x:68,y:44,s:1.42};   // zoom on the properties editor
+const keyMirror = (enter) => [{at:250,k:['Ctrl','M']},{at:1250,k:['X']},{at:enter,k:['Enter']}];
+const axis = (at=250) => ({a:Q.axTop,b:Q.axBot,t:'ミラーの基準',at});
+
+const SCENES_2 = [
+ {jp:'ミラーで左右対称に', beats:[
+   {d:5200, img:'27_final', intro:true, hideCur:true,
+    cap:['片方だけ作って、反対側はミラーで増やす','귀·수염·눈썹처럼 좌우 한 쌍인 부품은 한쪽만 만들면 됩니다. 복사해서 뒤집어 반대편에 붙이는 방법 두 가지를, 1편의 피규어로 익혀요.']},
+ ]},
+ {jp:'今日のゴール', beats:[
+   {d:5600, img:'27_final', hideCur:true, call:[{r:R2.earR,t:'① 複製 + ミラー',s:'귀 · 수염',pos:'r'},{r:R2.browR,t:'② ミラー モディファイアー',s:'눈썹',pos:'r',at:900}],
+    cap:['完成イメージと、2つの方法','오늘 만들 고양이 얼굴입니다. ① <b>複製してミラー</b> = 따로 떨어진 오브젝트가 2개 생기는 방법. ② <b>ミラー モディファイアー</b> = 한쪽을 고치면 반대쪽도 같이 바뀌는 방법.']},
+   {d:3800, img:'00_start', hideCur:true, call:[{r:[35.2,22.6,11.8,17.8],t:'ここに付ける',s:'전부 한쪽만 만들어요',pos:'r'}],
+    cap:['スタートは その1 のフィギュア','1편에서 만든 피규어에서 시작합니다. 머리에 붙일 부품은 전부 <b>한쪽만</b> 만들 거예요.']},
+ ]},
+ {jp:'片方の耳を作る', beats:[
+   {d:4600, img:'00_start', cur:[40,24], keys:[keyAdd], menu:addMenu(41,22,'円錐'), imgNext:'01_cone_add',
+    cap:['Shift + A → メッシュ → 円錐','귀는 원뿔로. 1편과 같은 追加 메뉴에서 <b>円錐</b>를 꺼냅니다. 3Dカーソル가 있는 발밑에 생겨요.']},
+   {d:4200, img:'01_cone_add', frames:{p:'02_ear_s',n:6,at:1700,fps:8}, cur:[50,72], drag:{to:[45.5,72],at:1700,dur:800},
+    keys:[{at:250,k:['S']},{at:850,k:['0.22'],num:1},{at:2700,k:['Enter']}],
+    cap:['S → 0.22','귀 크기로 줄이고,']},
+   {d:4200, frames:{p:'03_ear_g',n:8,at:1200,fps:8}, cur:Q.originA, drag:{to:Q.earA,at:1200,dur:1000}, keys:[{at:250,k:['G']},{at:2500,k:['クリックで確定'],ms:1}],
+    cap:['G で頭の上へ','<kbd>G</kbd>로 머리 오른쪽 위까지 옮깁니다.']},
+   {d:3400, frames:{p:'04_zoom',n:8,at:500,fps:8}, hideCur:true, keys:[{at:300,k:['ホイール回転'],ms:1}],
+    cap:['顔にズーム','휠로 얼굴을 크게. 여기서부터는 이 화면으로 작업합니다.']},
+   {d:4000, frames:{p:'05_ear_r',n:6,at:1900,fps:8}, hideCur:true, keys:[{at:250,k:['R']},{at:850,k:['Y']},{at:1450,k:['28'],num:1},{at:2800,k:['Enter']}],
+    cap:['R → Y → 28','바깥으로 28° 기울이면 귀 모양이 됩니다.']},
+   {d:4000, img:'06_ear_mat', hideCur:true, call:[{r:UI.matSlot,t:'「肌」を選ぶ',pos:'l'}],
+    cap:['マテリアルは「肌」を選ぶだけ','マテリアル 탭에서 1편에 만든 <b>肌</b>를 고르고, 右クリック → <b>自動スムーズシェード</b>. 이걸로 한쪽 귀 완성.']},
+ ]},
+ {jp:'複製してミラー… あれ？', beats:[
+   {d:5000, keys:[{at:250,k:['Shift','D']},{at:1300,k:['右クリック'],ms:1}], img:'07_dup', imgAt:1700, hideCur:true,
+    call:[{r:UI.outNew,t:'円錐.001 が増えた',s:'같은 자리에 겹쳐 있어요',pos:'l',at:1900}],
+    cap:['Shift + D → 右クリック','복제하면 바로 이동 상태가 됩니다. <b>右クリック</b>(또는 <kbd>Esc</kbd>)로 이동만 취소하면, 복제본이 원본과 <b>같은 자리에 겹친 채</b> 남아요.']},
+   {d:5200, frames:{p:'08_mself',n:6,at:2300,fps:8}, keys:keyMirror(3400), hideCur:true,
+    cap:['Ctrl + M → X = X軸でミラー','<kbd>Ctrl</kbd>+<kbd>M</kbd>이 <b>ミラー</b>(반전). 이어서 뒤집을 축 <kbd>X</kbd>(좌우)를 누르고 <kbd>Enter</kbd>.']},
+   {d:4800, hideCur:true, call:[{r:[45.4,27.4,9.6,17],t:'その場で裏返っただけ',s:'반대편으로 가지 않았어요',pos:'r'}],
+    cap:['あれ？ 反対側に行かない','뒤집히긴 했는데 <b>제자리에서</b> 뒤집혔을 뿐. ミラー는 「어디를 기준으로 뒤집을지」가 중요합니다. 지금 기준은 귀 자신의 중심이에요.']},
+   {d:3200, keys:[{at:250,k:['Ctrl','Z']}], img:'07_dup', imgAt:900, hideCur:true,
+    cap:['Ctrl + Z で元に戻す','일단 되돌립니다. 기준만 바꿔서 다시 해 볼게요.']},
+ ]},
+ {jp:'ピボットポイントを3Dカーソルに', beats:[
+   {d:5600, cur:[39.9,4.4], click:[700], menu:pivotMenu(1), imgNext:'09_pivot',
+    call:[{r:UI.pivot,t:'ピボットポイント',s:'변형의 기준점',pos:'b',at:150,until:760},{r:UI.pivot,t:'3Dカーソル になった',pos:'b',at:2100}],
+    cap:['ピボットポイント → 3Dカーソル','<b>ピボットポイント</b> = 회전·크기·ミラー의 기준점. 헤더 가운데 버튼(단축키 <kbd>.</kbd>)에서 <b>3Dカーソル</b>로 바꿉니다.']},
+   {d:6600, frames:{p:'10_out',n:6,at:500,fps:8}, hideCur:true, call:[{r:[39.4,66.6,3.4,5.4],t:'3Dカーソル',s:'피규어의 정중앙',pos:'r',at:1500}],
+    lines:[{a:Q.axTopA,b:Q.originA,t:'中心線',at:2100}],
+    cap:['3Dカーソルは体のまんなかにある','화면을 빼 보면 3Dカーソル는 발밑, 피규어의 <b>정중앙</b>에 있어요. 이제 X축 ミラー는 이 중심선을 거울 삼아 뒤집습니다. 커서가 딴 데 있으면 <kbd>Shift</kbd>+<kbd>S</kbd> → <b>カーソル → ワールド原点</b>.']},
+   {d:2400, frames:{p:'10_out',n:6,at:300,fps:8,rev:true}, last:'09_pivot', hideCur:true},
+ ]},
+ {jp:'もう一度ミラー：反対側へ', beats:[
+   {d:5800, frames:{p:'11_mcur',n:8,at:2300,fps:8}, keys:keyMirror(3700), hideCur:true, lines:[axis()],
+    cap:['もう一度 Ctrl + M → X','같은 조작인데, 이번엔 중심선을 건너 <b>반대편</b>으로 넘어갑니다.']},
+   {d:5000, hideCur:true, call:[{r:R2.earR,t:'元の耳',pos:'r'},{r:R2.earL,t:'複製してミラー',pos:'l',at:700}], lines:[axis(0)],
+    cap:['左右対称の耳ができた','<kbd>Shift</kbd>+<kbd>D</kbd> → 右クリック → <kbd>Ctrl</kbd>+<kbd>M</kbd> → <kbd>X</kbd>. 이 네 박자가 「복사해서 반대편에 뒤집어 붙이기」입니다.']},
+   {d:5400, cur:[24.3,4.4], click:[700], menu:{at:800,x:22,y:6.8,items:['トランスフォーム','原点を設定','ミラー','クリア','適用','スナップ'],arrow:true,pick:2,
+      sub:{items:['インタラクティブミラー','X Global','Y Global','Z Global','X Local','Y Local','Z Local'],pick:1}},
+    cap:['メニューからでも同じ','단축키가 기억나지 않으면 헤더의 <b>オブジェクト</b> → <b>ミラー</b> → <b>X Global</b>. 결과는 같습니다.']},
+ ]},
+ {jp:'ひげ：まとめてミラー', beats:[
+   {d:4800, img:'13_whisk1', hideCur:true, zoom:{x:50,y:54,s:1.45}, call:[{r:[49.8,56.8,11.4,3.6],t:'細くした 円柱',s:'S·R·G로 가늘게 눕혀서',pos:'b'}],
+    cap:['ひげ 1本目','수염은 가늘게 줄인 <b>円柱</b>. 눕혀서 볼 옆에 놓고, マテリアル는 눈과 같은 <b>目</b>(검정)를 고릅니다. 전부 1편에서 배운 조작이에요.']},
+   {d:4600, img:'14_whisk3', hideCur:true, zoom:{x:50,y:54,s:1.45}, keys:[{at:300,k:['Shift','D']},{at:1500,k:['Shift','クリック'],ms:2}],
+    cap:['3本に増やして、3本とも選択','<kbd>Shift</kbd>+<kbd>D</kbd>로 두 개 더 만들어 부챗살처럼 벌립니다. 그리고 <kbd>Shift</kbd>+클릭으로 <b>3개를 모두 선택</b>.']},
+   {d:3800, keys:[{at:250,k:['Shift','D']},{at:1200,k:['右クリック'],ms:1}], img:'15_whisk_dup', imgAt:1600, hideCur:true, zoom:{x:50,y:54,s:1.45},
+    cap:['ひげも Shift + D → 右クリック','귀와 똑같이, 먼저 제자리에 복제합니다.']},
+   {d:5400, frames:{p:'16_wmirror',n:8,at:2200,fps:8}, keys:keyMirror(3500), hideCur:true, lines:[axis()],
+    cap:['Ctrl + M → X：3本まとめて','여러 개를 선택한 채로 하면 <b>한꺼번에</b> 넘어갑니다. ピボット가 3Dカーソル라서 묶음째 중심선 건너편으로.']},
+   {d:3400, img:'17_whisk_done', hideCur:true,
+    cap:['ひげも左右そろった','3개만 만들고 6개 완성.']},
+   {d:5600, cur:[39.9,4.4], click:[700], menu:pivotMenu(3), imgNext:'18_pivot_back', call:[{r:UI.pivot,t:'中点 に戻した',pos:'b',at:2100}],
+    cap:['忘れずに：ピボットを「中点」に戻す','3Dカーソル인 채로 두면, 다음에 <kbd>R</kbd>·<kbd>S</kbd>를 쓸 때 멀리 있는 커서를 중심으로 돌아 버려요. 기본값 <b>中点</b>으로 되돌려 둡니다.']},
+ ]},
+ {jp:'眉：ミラー モディファイアー', beats:[
+   {d:4600, img:'19_brow', hideCur:true, zoom:{x:46,y:48,s:1.5}, call:[{r:R2.brow0,t:'平たくした 立方体',s:'눈썹 — 이것도 한쪽만',pos:'r'}],
+    cap:['眉は別の方法で','눈썹은 다른 방법으로 해 봅니다. 납작하게 줄인 <b>立方体</b>를 오른쪽 눈 위에 <b>하나만</b> 놓아요(マテリアル = 目).']},
+   {d:4200, cur:Q.brow, cur2:{to:[83.5,51.7],at:900,dur:700,click:1700}, img:'20_brow_modtab', imgAt:1750, call:[{r:UI.tabMod,t:'モディファイアー',s:'스패너 아이콘 탭',pos:'l',at:500}],
+    cap:['眉を選んだまま モディファイアー タブへ','1편에서 ベベル을 넣었던 스패너 탭을 엽니다.']},
+   {d:5000, cur:[92,29.2], click:[650], menu:{at:800,x:72,y:31,items:['編集','生成','変形','ノーマル','物理演算'],arrow:true,pick:1,side:'l',
+      sub:{items:['ソリッド化','ベベル','ミラー','リメッシュ','スクリュー','溶接','ワイヤーフレーム'],pick:2}}, imgNext:'21_mirror_add',
+    cap:['モディファイアーを追加 → 生成 → ミラー','<b>ミラー</b> モディファイアー는 「실시간 거울」. 복제본을 만들지 않고, 반대쪽을 비춰서 보여 줍니다.']},
+   {d:5600, hideCur:true, zoom:ZP, call:[{r:UI.mirAxis,t:'座標軸 X = 左右',pos:'l',at:400},{r:R2.brow0,t:'まだ1本',pos:'t',at:1400}],
+    cap:['追加しただけでは変わらない','座標軸 <b>X</b>가 켜져 있는데도 그대로죠. 거울이 <b>눈썹 자신의 原点</b>(가운데 점)에 서 있어서, 제자리에 겹쳐 비추고 있을 뿐이에요.']},
+   {d:6000, cur:[96.6,43.9], click:[900], cur2:{to:Q.head,at:1500,dur:900,click:2600}, img:'22_mirror_obj', imgAt:2650, zoom:ZP,
+    call:[{r:UI.mirObj,t:'ミラーオブジェクト',s:'스포이트 → 머리를 클릭',pos:'l',at:150,until:2600},{r:R2.browL,t:'出た！',pos:'t',at:2950}],
+    cap:['ミラーオブジェクト に「頭」を指定','<b>ミラーオブジェクト</b> 칸의 스포이트를 누르고 머리(<b>球</b>)를 클릭. 거울이 머리 중심으로 옮겨져 반대쪽에 눈썹이 나타납니다.']},
+   {d:5600, frames:{p:'23_brow_r',n:8,at:2000,fps:8}, zoom:{x:44,y:47,s:1.6}, hideCur:true, keys:[{at:250,k:['R']},{at:850,k:['Y']},{at:1450,k:['-18'],num:1},{at:3300,k:['Enter']}],
+    cap:['片方を回すと、反対側もついてくる','오른쪽 눈썹만 <kbd>R</kbd> → <kbd>Y</kbd> → <b>-18</b>. 왼쪽도 거울처럼 따라옵니다. 화난 얼굴!']},
+   {d:5000, frames:{p:'24_brow_r2',n:8,at:1900,fps:8}, zoom:{x:44,y:47,s:1.6}, hideCur:true, keys:[{at:250,k:['R']},{at:800,k:['Y']},{at:1350,k:['28'],num:1},{at:3200,k:['Enter']}],
+    cap:['R → Y → 28 で、やさしい顔に','표정을 바꿀 때마다 양쪽을 맞출 필요가 없어요. 이게 モディファイアー 방식의 장점입니다.']},
+ ]},
+ {jp:'仕上げ', beats:[
+   {d:6600, img:'27_final', hideCur:true, call:[{r:R2.earR,t:'複製 + ミラー',s:'2개의 오브젝트 — 따로 고칠 수 있음',pos:'r'},{r:R2.browR,t:'ミラー モディファイアー',s:'1개의 오브젝트 — 항상 대칭',pos:'r',at:900}],
+    cap:['どっちを使う？','붙인 뒤 양쪽을 <b>따로</b> 다듬고 싶으면 <b>複製 + ミラー</b>. 끝까지 <b>대칭</b>으로 두고 싶으면 <b>ミラー モディファイアー</b>. モディファイアー는 패널의 ▾ → <b>適用</b>으로 나중에 보통 메쉬로 굳힐 수 있어요.']},
+   {d:5800, img:'25_scale_neg', hideCur:true, zoom:ZP, call:[{r:UI.tfScale,t:'スケール X が マイナス',pos:'l',at:500}],
+    cap:['ミラーした複製は スケールがマイナスになる','<kbd>Ctrl</kbd>+<kbd>M</kbd>으로 뒤집은 쪽은 スケール X가 <b>-0.220</b>처럼 마이너스로 남습니다. 화면에선 문제없지만, 내보내기나 3D 프린트 전에는 정리해 두는 게 안전해요.']},
+   {d:5800, cur:[42,40], keys:[{at:250,k:['Ctrl','A']}], menu:{at:800,x:45,y:38,title:'適用',items:['位置','回転','スケール','全トランスフォーム','回転・スケール'],pick:2}, img:'26_scale_applied', imgAt:1850, zoom:ZP,
+    call:[{r:UI.tfScale,t:'1.000 に戻った',pos:'l',at:2200}],
+    cap:['Ctrl + A → スケール で適用','<b>適用</b> → <b>スケール</b>. 지금 모양은 그대로 두고 수치만 1.000으로 굳힙니다. 뒤집은 수염에도 똑같이 해 둬요.']},
+ ]},
+ {jp:'完成', beats:[
+   {d:9000, frames:{p:'turn',n:24,at:0,fps:8,loop:true}, finale:true, hideCur:true,
+    cap:['ミラーで、猫フィギュア完成！','만든 건 귀 1개·수염 3개·눈썹 1개뿐. 좌우 한 쌍인 것은 무엇이든 같은 방법으로 — 손, 신발, 날개에도 써 보세요.']},
+ ]},
+];
+const SHEET_2 = [['Shift + D','複製','복제'],['右クリック','移動をキャンセル','제자리에 복제'],['Ctrl + M → X','ミラー','좌우로 반전'],['.（ピリオド）','ピボットポイント','변형의 기준점'],
+  ['Shift + S','カーソル → 原点','커서를 정중앙으로'],['Ctrl + A','適用（スケール）','수치 굳히기'],['生成 → ミラー','モディファイアー','실시간 거울'],['スポイト','ミラーオブジェクト','거울 위치 지정'],
+  ['Shift + クリック','追加で選択','여러 개 선택'],['Ctrl + Z','元に戻す','되돌리기']];
+const JA_2 = {
+ '片方だけ作って、反対側はミラーで増やす':'耳・ひげ・眉のように左右ペアになるパーツは、片方だけ作れば十分です。コピーして反転し、反対側に付ける2つの方法を、その1のフィギュアで覚えます。',
+ '完成イメージと、2つの方法':'今日作る猫の顔です。① <b>複製してミラー</b> = 別々のオブジェクトが2つできる方法。② <b>ミラー モディファイアー</b> = 片方を直すと反対側も一緒に変わる方法。',
+ 'スタートは その1 のフィギュア':'その1で作ったフィギュアから始めます。頭に付けるパーツは、ぜんぶ<b>片方だけ</b>作ります。',
+ 'Shift + A → メッシュ → 円錐':'耳は円錐で。その1と同じ追加メニューから<b>円錐</b>を出します。3Dカーソルのある足元に現れます。',
+ 'S → 0.22':'耳の大きさに縮めて、',
+ 'G で頭の上へ':'<kbd>G</kbd> で頭の右上まで運びます。',
+ '顔にズーム':'ホイールで顔を大きく。ここからはこの画面で作業します。',
+ 'R → Y → 28':'外側へ 28° 傾けると耳らしくなります。',
+ 'マテリアルは「肌」を選ぶだけ':'マテリアルタブでその1の<b>肌</b>を選び、右クリック → <b>自動スムーズシェード</b>。これで片方の耳は完成。',
+ 'Shift + D → 右クリック':'複製するとそのまま移動状態になります。<b>右クリック</b>（または <kbd>Esc</kbd>）で移動だけキャンセルすると、複製が元と<b>同じ場所に重なったまま</b>残ります。',
+ 'Ctrl + M → X = X軸でミラー':'<kbd>Ctrl</kbd>+<kbd>M</kbd> が<b>ミラー</b>（反転）。続けて反転する軸 <kbd>X</kbd>（左右）を押して <kbd>Enter</kbd>。',
+ 'あれ？ 反対側に行かない':'反転はしましたが、<b>その場で</b>裏返っただけ。ミラーは「どこを基準に反転するか」が大事です。今の基準は耳自身の中心。',
+ 'Ctrl + Z で元に戻す':'いったん戻します。基準だけ変えて、もう一度やってみます。',
+ 'ピボットポイント → 3Dカーソル':'<b>ピボットポイント</b> = 回転・スケール・ミラーの基準点。ヘッダー中央のボタン（ショートカットは <kbd>.</kbd>）で<b>3Dカーソル</b>に変えます。',
+ '3Dカーソルは体のまんなかにある':'画面を引いてみると、3Dカーソルは足元、フィギュアの<b>ど真ん中</b>にあります。これで X 軸のミラーは、この中心線を鏡にして反転します。カーソルが別の場所にあるときは <kbd>Shift</kbd>+<kbd>S</kbd> → <b>カーソル → ワールド原点</b>。',
+ 'もう一度 Ctrl + M → X':'同じ操作ですが、今度は中心線を越えて<b>反対側</b>へ移ります。',
+ '左右対称の耳ができた':'<kbd>Shift</kbd>+<kbd>D</kbd> → 右クリック → <kbd>Ctrl</kbd>+<kbd>M</kbd> → <kbd>X</kbd>。この4拍子が「コピーして反対側に反転して付ける」です。',
+ 'メニューからでも同じ':'ショートカットを忘れたら、ヘッダーの<b>オブジェクト</b> → <b>ミラー</b> → <b>X Global</b>。結果は同じです。',
+ 'ひげ 1本目':'ひげは細くした<b>円柱</b>。寝かせて頬の横に置き、マテリアルは目と同じ<b>目</b>（黒）を選びます。どれもその1で覚えた操作です。',
+ '3本に増やして、3本とも選択':'<kbd>Shift</kbd>+<kbd>D</kbd> であと2本作って扇形に開きます。そして <kbd>Shift</kbd>+クリックで<b>3本とも選択</b>。',
+ 'ひげも Shift + D → 右クリック':'耳と同じく、まずその場に複製します。',
+ 'Ctrl + M → X：3本まとめて':'複数選択のまま行うと<b>まとめて</b>移ります。ピボットが3Dカーソルなので、束ごと中心線の向こう側へ。',
+ 'ひげも左右そろった':'3本作っただけで、6本完成。',
+ '忘れずに：ピボットを「中点」に戻す':'3Dカーソルのままにしておくと、次に <kbd>R</kbd>・<kbd>S</kbd> を使ったとき、遠くのカーソルを中心に回ってしまいます。既定の<b>中点</b>に戻しておきます。',
+ '眉は別の方法で':'眉は別の方法でやってみます。平たく縮めた<b>立方体</b>を右目の上に<b>ひとつだけ</b>置きます（マテリアル = 目）。',
+ '眉を選んだまま モディファイアー タブへ':'その1でベベルを入れた、スパナのタブを開きます。',
+ 'モディファイアーを追加 → 生成 → ミラー':'<b>ミラー</b> モディファイアーは「リアルタイムの鏡」。複製を作らず、反対側を映して見せてくれます。',
+ '追加しただけでは変わらない':'座標軸 <b>X</b> はオンなのに、そのままですね。鏡が<b>眉自身の原点</b>（真ん中の点）に立っていて、その場に重ねて映しているだけです。',
+ 'ミラーオブジェクト に「頭」を指定':'<b>ミラーオブジェクト</b>欄のスポイトを押して、頭（<b>球</b>）をクリック。鏡が頭の中心に移り、反対側に眉が現れます。',
+ '片方を回すと、反対側もついてくる':'右の眉だけ <kbd>R</kbd> → <kbd>Y</kbd> → <b>-18</b>。左も鏡のようについてきます。怒った顔！',
+ 'R → Y → 28 で、やさしい顔に':'表情を変えるたびに左右を合わせる必要がありません。これがモディファイアー方式の強みです。',
+ 'どっちを使う？':'付けたあと左右を<b>別々に</b>直したいなら<b>複製 + ミラー</b>。最後まで<b>対称</b>のままにしたいなら<b>ミラー モディファイアー</b>。モディファイアーはパネルの ▾ → <b>適用</b>で、あとから普通のメッシュに確定することもできます。',
+ 'ミラーした複製は スケールがマイナスになる':'<kbd>Ctrl</kbd>+<kbd>M</kbd> で反転した側は、スケール X が <b>-0.220</b> のようにマイナスで残ります。画面上は問題ありませんが、エクスポートや3Dプリントの前には整えておくと安全です。',
+ 'Ctrl + A → スケール で適用':'<b>適用</b> → <b>スケール</b>。今の形はそのままで、数値だけ 1.000 に確定します。反転したひげにも同じようにしておきます。',
+ 'ミラーで、猫フィギュア完成！':'作ったのは耳1つ・ひげ3本・眉1本だけ。左右ペアのものは何でも同じ方法で — 手、靴、羽にも使ってみましょう。',
+};
+Object.assign(SUBJA, {
+ '귀 · 수염':'耳 · ひげ', '눈썹':'眉', '전부 한쪽만 만들어요':'ぜんぶ片方だけ作ります', '같은 자리에 겹쳐 있어요':'同じ場所に重なっています',
+ '반대편으로 가지 않았어요':'反対側には行っていません', '변형의 기준점':'変形の基準点', '피규어의 정중앙':'フィギュアのど真ん中', 'S·R·G로 가늘게 눕혀서':'S・R・G で細く寝かせる',
+ '눈썹 — 이것도 한쪽만':'眉 — これも片方だけ', '스포이트 → 머리를 클릭':'スポイト → 頭をクリック', '2개의 오브젝트 — 따로 고칠 수 있음':'オブジェクトは2つ — 別々に直せる',
+ '1개의 오브젝트 — 항상 대칭':'オブジェクトは1つ — 常に対称',
+});
+
+// ======================================================================
+//  scenario registry + everything taught so far (quick list)
+// ======================================================================
+const LIST = [
+ {id:'figure', dir:'frames', jp:'人型フィギュアを作る', ko:'사람 피규어 만들기', SCENES:SCENES_1, SHEET:SHEET_1, JA:JA_1,
+  veil:{k:'BLENDER 5.3 · 日本語UI', h:'Blender はじめの一歩',
+    ko:'사람 모양 피규어 하나를, 빈 화면에서 렌더링까지.<br>실제 블렌더 조작 화면을 그대로 따라가는 기초 매뉴얼',
+    ja:'人型フィギュアをひとつ、空の画面からレンダリングまで。<br>実際の Blender 操作画面をそのまま追いかける入門マニュアル',
+    meta:['追加','移動・回転・スケール','編集モード','モディファイアー','マテリアル','レンダリング']},
+  done:{h:'フィギュア、<i>完成！</i>', ko:'오늘 쓴 조작만 기억하면 웬만한 모양은 만들 수 있어요.', ja:'今日使った操作だけ覚えれば、たいていの形は作れます。'}},
+ {id:'mirror', dir:'frames-mirror', jp:'ミラーで左右対称に', ko:'좌우 대칭으로 복제하기', SCENES:SCENES_2, SHEET:SHEET_2, JA:JA_2,
+  veil:{k:'BLENDER 5.3 · 日本語UI · その2', h:'ミラーで左右対称に',
+    ko:'오른쪽 귀·수염·눈썹을 복사해서 뒤집어, 반대편에 붙이기.<br>한쪽만 만들면 되는 두 가지 방법',
+    ja:'右の耳・ひげ・眉をコピーして反転、反対側へ。<br>片方だけ作ればいい、2つの方法',
+    meta:['複製','ミラー','ピボットポイント','3Dカーソル','ミラー モディファイアー','適用']},
+  done:{h:'猫フィギュア、<i>完成！</i>', ko:'한쪽만 만들고, 뒤집어서 반대편에. 오늘의 조작은 이것뿐입니다.', ja:'片方だけ作って、ミラーで反対側へ。今日の操作はこれだけです。'}},
+];
+let SID = null, T0 = 0;
+try { const q = new URLSearchParams(location.search); SID = q.get('s') || localStorage.getItem('bm_s'); T0 = +q.get('t') || 0;
+  if (q.has('t')){ q.delete('t'); history.replaceState(null, '', location.pathname + (q.toString() ? '?'+q : '')); } } catch(e){}
+const SI = Math.max(0, LIST.findIndex(x => x.id === SID)), SC = LIST[SI];
+const SCENES = SC.SCENES, SHEET = SC.SHEET, JA = SC.JA;
+
+const GROUPS = [['view','視点・表示','시점·표시'],['sel','選択','선택'],['add','追加・複製・削除','추가·복제·삭제'],['tf','移動・回転・スケール','이동·회전·크기'],['edit','編集モード','편집 모드'],
+  ['mir','ミラー','미러(반전)'],['mod','モディファイアー','모디파이어'],['mat','マテリアル・見た目','머티리얼·겉모습'],['org','まとめる','정리'],['out','レンダリング・保存','렌더링·저장']];
+// id, group, scenario, heading of the beat that teaches it, keys ("m:" = mouse / place, " > " = then), UI term, 한국어, 日本語
+const FEATS = [
+ ['v-orbit','view','figure','中ボタンドラッグ = 視点の回転（周回）','m:ホイールドラッグ','視点の回転','시점 돌리기','視点を回す'],
+ ['v-zoom','view','figure','ズーム・パン・正面ビュー','m:ホイール回転','ズーム','확대·축소','拡大・縮小'],
+ ['v-pan','view','figure','ズーム・パン・正面ビュー','Shift+m:ホイールドラッグ','パン','화면 이동','画面を平行移動'],
+ ['v-num','view','figure','ズーム・パン・正面ビュー','テンキー 1 / 3 / 7','正面・横・上ビュー','정면·옆·위에서 보기','正面・横・上から見る'],
+ ['v-cam','view','figure','テンキー 0 = カメラビュー','テンキー 0','カメラビュー','카메라가 보는 화면','カメラから見た画面'],
+ ['v-shade','view','figure','Z → マテリアルプレビュー','Z','シェーディング切替','표시 방식 바꾸기 (ソリッド · マテリアルプレビュー · レンダー)','表示方法の切替（ソリッド · マテリアルプレビュー · レンダー）'],
+ ['s-click','sel','figure','クリックで選択','m:クリック','選択','선택 (주황 테두리)','選択（オレンジの輪郭）'],
+ ['s-all','sel','figure','A = すべて選択','A','すべて選択','전부 선택','ぜんぶ選択'],
+ ['s-multi','sel','figure','全部選んで、最後に胴体','Shift+m:クリック','追加で選択','여러 개 선택 — 마지막이 アクティブ','複数選択 — 最後がアクティブ'],
+ ['a-add','add','figure','Shift + A = 追加メニュー','Shift+A','追加','새 오브젝트 꺼내기','新しいオブジェクトを出す'],
+ ['a-cursor','add','figure','3Dカーソルの位置に生まれる','','3Dカーソル','새 오브젝트가 생기는 위치','新しいオブジェクトが現れる位置'],
+ ['a-del','add','figure','X → 削除','X','削除','삭제','削除'],
+ ['a-undo','add','figure','X → 削除','Ctrl+Z','元に戻す','되돌리기','ひとつ前に戻す'],
+ ['a-dup','add','figure','Shift + D = 複製','Shift+D','複製','복제 (바로 이동 상태)','複製（そのまま移動状態に）'],
+ ['a-dupstay','add','mirror','Shift + D → 右クリック','Shift+D > m:右クリック','その場に複製','이동을 취소해 제자리에 복제','移動をキャンセルして同じ場所に複製'],
+ ['t-g','tf','figure','G = 移動、続けて Z で上下だけ','G','移動','이동','移動'],
+ ['t-r','tf','figure','R = 回転','R','回転','회전','回転'],
+ ['t-s','tf','figure','S = スケール（大きさ）','S','スケール','크기','大きさ'],
+ ['t-axis','tf','figure','G = 移動、続けて Z で上下だけ','X / Y / Z','軸を限定','그 축으로만 움직이기','その軸だけに動かす'],
+ ['t-xaxis','tf','figure','S → Shift+Z = 太さだけ変える','Shift+Z','その軸以外','그 축만 빼고','その軸だけ除く'],
+ ['t-num','tf','figure','S = スケール（大きさ）','数値 > Enter','数値で確定','숫자를 입력해 정확하게','数値を入れて正確に'],
+ ['t-apply','tf','mirror','Ctrl + A → スケール で適用','Ctrl+A','適用 → スケール','수치를 1.000으로 굳히기','数値を 1.000 に確定する'],
+ ['e-tab','edit','figure','Tab = 編集モード','Tab','編集モード','점·선·면을 직접 편집','頂点・辺・面を直接いじる'],
+ ['e-sel','edit','figure','1 頂点 / 2 辺 / 3 面','1 / 2 / 3','頂点 · 辺 · 面','무엇을 고를지 전환','何を選ぶか切り替える'],
+ ['e-face','edit','figure','S で上面だけ縮める','S','面だけ変形','선택한 면에만 적용','選んだ面だけに効く'],
+ ['m-mirror','mir','mirror','Ctrl + M → X = X軸でミラー','Ctrl+M > X','ミラー','X축(좌우)으로 뒤집기','X軸（左右）で反転'],
+ ['m-pivot','mir','mirror','ピボットポイント → 3Dカーソル','.','ピボットポイント','뒤집는 기준점 (3Dカーソル ↔ 中点)','反転の基準点（3Dカーソル ↔ 中点）'],
+ ['m-cur0','mir','mirror','3Dカーソルは体のまんなかにある','Shift+S','カーソル → ワールド原点','커서를 정중앙으로 되돌리기','カーソルを原点に戻す'],
+ ['m-menu','mir','mirror','メニューからでも同じ','m:メニュー','オブジェクト → ミラー → X Global','메뉴로 미러','メニューからミラー'],
+ ['m-multi','mir','mirror','Ctrl + M → X：3本まとめて','','まとめてミラー','여러 개를 선택해 한꺼번에','複数選択でまとめて'],
+ ['m-back','mir','mirror','忘れずに：ピボットを「中点」に戻す','.','ピボットを 中点 に戻す','끝나면 기본값으로','終わったら既定に戻す'],
+ ['d-add','mod','figure','モディファイアーを追加 → 生成 → ベベル','m:スパナのタブ','モディファイアーを追加','원본을 망가뜨리지 않는 효과','元の形を壊さない効果'],
+ ['d-bevel','mod','figure','量 と セグメント を上げる','m:生成','ベベル','모서리 둥글게 (量 · セグメント)','角を丸める（量 · セグメント）'],
+ ['d-mirror','mod','mirror','モディファイアーを追加 → 生成 → ミラー','m:生成','ミラー','실시간 거울 — 항상 대칭','リアルタイムの鏡 — 常に対称'],
+ ['d-mirobj','mod','mirror','ミラーオブジェクト に「頭」を指定','m:スポイト','ミラーオブジェクト','거울을 세울 위치를 지정','鏡を置く位置を指定'],
+ ['d-live','mod','mirror','片方を回すと、反対側もついてくる','R','片方を直すと両方変わる','한쪽만 고치면 됨','片方だけ直せばいい'],
+ ['l-smooth','mat','figure','右クリック → 自動スムーズシェード','m:右クリック','自動スムーズシェード','면을 매끈하게','面をなめらかに'],
+ ['l-new','mat','figure','新規 をクリック','m:マテリアルタブ','新規','머티리얼 만들기','マテリアルを作る'],
+ ['l-color','mat','figure','ベースカラー で肌色に','m:クリック','ベースカラー','색 고르기','色を選ぶ'],
+ ['l-reuse','mat','figure','腕は同じマテリアルを選ぶだけ','m:一覧','マテリアルを再利用','만들어 둔 것을 고르기만','作ったものを選ぶだけ'],
+ ['o-parent','org','figure','Ctrl + P → オブジェクト','Ctrl+P','ペアレント','부모-자식으로 묶기','親子関係でまとめる'],
+ ['o-rename','org','figure','F2 で名前を「フィギュア」に','F2','名前を変更','이름 바꾸기','名前を変える'],
+ ['r-world','out','figure','ワールドで空の色を決める','m:ワールドタブ','ワールド → カラー','배경(하늘) 색','背景（空）の色'],
+ ['r-align','out','figure','テンキー 0 = カメラビュー','Ctrl+Alt+テンキー 0','現在の視点にカメラを合わせる','지금 시점으로 카메라 맞추기','今の視点にカメラを合わせる'],
+ ['r-render','out','figure','F12 = 画像をレンダリング','F12','画像をレンダリング','완성 이미지 만들기','完成画像を作る'],
+ ['r-save','out','figure','F12 = 画像をレンダリング','Ctrl+S','保存','작업 파일 저장','作業ファイルを保存'],
+].map(a => ({id:a[0], g:a[1], s:a[2], at:a[3], k:a[4], jp:a[5], ko:a[6], ja:a[7]}));
+// where each heading starts, for every scenario (so a row can jump across scenarios)
+const startOf = {};
+LIST.forEach(sc => { let tt = 0, cap = null; sc.SCENES.forEach(s => s.beats.forEach(b => { if (b.cap) cap = b.cap[0]; const key = sc.id+'|'+cap; if (!(key in startOf)) startOf[key] = tt; tt += b.d; })); });
+
 // ---------- build timeline ----------
 const beats = []; let T = 0;
 SCENES.forEach((s,si) => { s.t0 = T; s.beats.forEach(b => { b.si = si; b.t0 = T; T += b.d; beats.push(b); }); s.t1 = T; });
@@ -502,7 +845,7 @@ const subPos = m => [m.side==='l' ? m.x-13*FS : m.x+m.w*FS, menuY(m)+(m.th+m.pic
     if (b.menu){ const m=b.menu; m.end = m.at + (m.sub?1500:1050); if (b.imgNext){ b.img=b.imgNext; b.imgAt=m.end; } }
     if (b.img && !b.imgAt && !b.frames) b.imgAt = 0;
     if (b.frames && b.img){ b.pre2 = b.pre2 || b.img; if(!b.imgAt){ b.pre = b.img; b.img = null; } }
-    b.final = b.last || (b.frames ? fr(b.frames.p,b.frames.n) : (b.img || b.pre));
+    b.final = b.last || (b.frames ? fr(b.frames.p, b.frames.rev ? 1 : b.frames.n) : (b.img || b.pre));
     last = b.final;
     // cursor segments
     const segs = []; const clicks = (b.click||[]).slice();
@@ -527,9 +870,9 @@ beats.forEach(b => { [b.pre,b.img,b.final,b.pre2].forEach(n => n && names.add(n)
 // ---------- DOM ----------
 const $ = id => document.getElementById(id);
 const stage=$('stage'), inner=$('inner'), cv=$('cv'), ctx=cv.getContext('2d');
-const elCalls=$('calls'), elMenus=$('menus'), elCur=$('cursor'), elRip=$('ripple'), elKeys=$('keys'), veil=$('veil'), sheet=$('sheet');
+const elCalls=$('calls'), elLines=$('lines'), elMenus=$('menus'), elCur=$('cursor'), elRip=$('ripple'), elKeys=$('keys'), veil=$('veil'), sheet=$('sheet');
 // ---------- language (설명 문구: 한국어 / 日本語) ----------
-let LANG = 'ko';
+let LANG = 'ko', drawReady = false, curI = -1, seenBeat = -1;
 try { LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('bm_lang') || 'ko'; } catch(e){}
 if (LANG !== 'ja') LANG = 'ko';
 const capText = b => LANG==='ja' ? (JA[b.cap[0]] || b.cap[1]) : b.cap[1];
@@ -537,15 +880,17 @@ const subText = s => LANG==='ja' ? (SUBJA[s] || s) : s;
 function applyLang(){
   const ja = LANG==='ja';
   document.documentElement.lang = ja ? 'ja' : 'ko';
-  document.title = ja ? 'Blender はじめの一歩 — 人型フィギュアを作る' : 'Blender はじめの一歩 — 사람 피규어 만들기';
-  $('veilp').innerHTML = ja ? '人型フィギュアをひとつ、空の画面からレンダリングまで。<br>実際の Blender 操作画面をそのまま追いかける入門マニュアル'
-                            : '사람 모양 피규어 하나를, 빈 화면에서 렌더링까지.<br>실제 블렌더 조작 화면을 그대로 따라가는 기초 매뉴얼';
-  $('sheetp').textContent = ja ? '今日使った操作だけ覚えれば、たいていの形は作れます。' : '오늘 쓴 조작만 기억하면 웬만한 모양은 만들 수 있어요.';
+  document.title = 'Blender はじめの一歩 — ' + (ja ? SC.jp : SC.ko);
+  $('veilk').textContent = SC.veil.k; $('veilh').textContent = SC.veil.h; $('veilp').innerHTML = ja ? SC.veil.ja : SC.veil.ko;
+  $('veilmeta').innerHTML = SC.veil.meta.map(m=>`<span>${m}</span>`).join('');
+  $('sheeth').innerHTML = SC.done.h; $('sheetp').textContent = ja ? SC.done.ja : SC.done.ko;
+  $('scno').textContent = String(SI+1).padStart(2,'0'); $('scname').textContent = ja ? SC.jp : SC.ko; $('scbtn').title = ja ? 'シナリオを選ぶ' : '시나리오 고르기';
   $('sheetgrid').innerHTML = SHEET.map(r=>`<div class="row"><kbd>${r[0]}</kbd><div>${r[1]}${ja?'':`<small>${r[2]}</small>`}</div></div>`).join('');
   $('lang').textContent = ja ? '한국어' : '日本語'; $('pausedtx').textContent = ja ? '一時停止' : '일시정지';
   $('prev').title = ja ? '前のステップ (Shift+←)' : '이전 단계 (Shift+←)'; $('next').title = ja ? '次のステップ (Shift+→)' : '다음 단계 (Shift+→)';
   $('rew').title = ja ? '5秒戻る (←)' : '5초 뒤로 (←)'; $('fwd').title = ja ? '5秒進む (→)' : '5초 앞으로 (→)';
   $('play').title = ja ? '再生/停止 (Space)' : '재생/정지 (Space)'; $('speed').title = ja ? '再生速度' : '재생 속도';
+  if (drawReady) drawDrawer();
 }
 applyLang();
 $('lang').onclick = () => { LANG = LANG==='ja' ? 'ko' : 'ja'; try { localStorage.setItem('bm_lang', LANG); } catch(e){} applyLang(); render(true); };
@@ -575,7 +920,7 @@ function fit(){
     w = Math.max(320, Math.min(availW, availH*R, 1700));
     app.style.width = app.style.height = app.style.transform = '';
   }
-  document.body.classList.toggle('compact', compact);
+  document.body.classList.toggle('compact', compact); document.body.classList.toggle('rot', rot);
   FS = Math.min(1.6, Math.max(1, 8/(w/100))); stage.classList.toggle('sm', FS > 1.15);
   root.setProperty('--maxw', w+'px'); root.setProperty('--u', (w/100)+'px'); root.setProperty('--s', (w/100*FS)+'px');
 }
@@ -592,12 +937,12 @@ const IMG = {}, ORDER = [...names], FIRST = ORDER.slice(0, 12); let nextLoad = 0
 function load(n){ if (IMG[n]) return IMG[n]; const im = new Image(); IMG[n] = im;
   im.onload = im.onerror = () => { im._done = true; const k = FIRST.filter(x => IMG[x] && IMG[x]._done).length, p = Math.round(k/FIRST.length*100);
     $('pct').textContent = p; $('pbar').style.width = p+'%'; if (k === FIRST.length && onFirst){ onFirst(); onFirst = null; } pump(); };
-  im.src = `frames/${n}.jpg`; return im; }
+  im.src = `${SC.dir}/${n}.jpg`; return im; }
 function pump(){ while (nextLoad < ORDER.length && IMG[ORDER[nextLoad]]) nextLoad++; if (nextLoad < ORDER.length) load(ORDER[nextLoad++]); }
 function preload(){ return new Promise(res => { onFirst = res; for (let i = 0; i < 6; i++) pump(); }); }
 
 // ---------- state ----------
-let t = 0, playing = true, speed = 1, lastTs = 0, curBeat = -1, wall = 0;
+let t = Math.max(0, Math.min(TOTAL-1, T0)), playing = true, speed = 1, lastTs = 0, curBeat = -1, wall = 0;
 const ease = x => x<=0?0:x>=1?1:x*x*(3-2*x);
 const lerp = (a,b,k)=>a+(b-a)*k;
 function beatAt(tt){ let lo=0,hi=beats.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(beats[m].t0<=tt) lo=m; else hi=m-1; } return lo; }
@@ -607,8 +952,8 @@ function imageName(b, lt){
     if (f.loop){ const i=Math.floor(wall/step)%f.n; return fr(f.p,i+1); }
     let i=Math.floor((lt-f.at)/step);
     if (i<0) return (b.imgAt && lt>=b.imgAt && b.pre2) ? b.pre2 : (b.imgAt ? b.pre : (b.pre2||b.pre));
-    if (i>=f.n) return b.last || fr(f.p,f.n);
-    return fr(f.p,i+1);
+    if (i>=f.n) return b.last || fr(f.p, f.rev ? 1 : f.n);
+    return fr(f.p, f.rev ? f.n-i : i+1);
   }
   return (b.img && lt >= (b.imgAt||0)) ? b.img : b.pre;
 }
@@ -620,7 +965,8 @@ function cursorAt(b, lt){
 
 let drawn = '', keySig = '', builtFor = -1;
 function buildBeat(b, i){
-  builtFor = i;
+  builtFor = i; curI = i; if (drawReady) markRows();
+  elLines.innerHTML = (b.lines||[]).map(l=>`<div class="vline" style="left:calc(${l.a[0]}% - var(--s)*.12);top:${Math.min(l.a[1],l.b[1])}%;height:${Math.abs(l.b[1]-l.a[1])}%">${l.t?`<span class="tag">${l.t}</span>`:''}</div>`).join('');
   elCalls.innerHTML = (b.call||[]).map((c,j)=>`<div class="call${c.spot?' spot':''}" data-j="${j}" style="left:${c.r[0]}%;top:${c.r[1]}%;width:${c.r[2]}%;height:${c.r[3]}%"><div class="tag ${c.pos||'t'}">${c.t}${c.s?`<small>${subText(c.s)}</small>`:''}</div></div>`).join('');
   { const IW = inner.clientWidth;
     for (const el of elCalls.children){ const tg = el.firstChild, tw = tg.offsetWidth, pos = b.call[+el.dataset.j].pos||'t';
@@ -640,10 +986,13 @@ function buildBeat(b, i){
     $('capjp').dataset.k = LANG+b.cap[0]+b.cap[1]; $('capjp').innerHTML = b.cap[0]; $('capko').innerHTML = capText(b);
     const tx=$('captx'); tx.classList.remove('sw'); void tx.offsetWidth; tx.classList.add('sw'); fitCap();
   }
-  veil.classList.toggle('on', !!b.intro); sheet.classList.toggle('on', !!b.finale);
+  veil.classList.toggle('on', !!b.intro); sheet.classList.toggle('on', !!b.finale); if (b.finale) fitSheet();
   SCENES.forEach((sc,k)=>{ sc.el.classList.toggle('done', k<b.si); if (k<b.si) sc.el.firstChild.style.width=''; });
   keySig = '';
 }
+
+// finale: if the cheat sheet is taller than its box (narrow windows), scale it down to fit
+function fitSheet(){ const a = sheet.firstElementChild, z = sheet.lastElementChild, h = z.offsetTop + z.offsetHeight - a.offsetTop, k = sheet.clientHeight / h; sheet.style.transform = k < 1 ? `scale(${Math.max(.55, k).toFixed(3)})` : ''; }
 
 function render(force){
   const i = beatAt(Math.min(t, TOTAL-1)), b = beats[i], lt = t - b.t0;
@@ -664,6 +1013,7 @@ function render(force){
   inner.style.transform = `translate(${tx}px,${ty}px) scale(${z.s})`;
   // callouts
   for (const el of elCalls.children){ const c=b.call[+el.dataset.j], a=c.at??250, u=c.until??1e9; el.style.opacity = lt>u ? 0 : Math.max(0,Math.min(1,(lt-a)/300)); }
+  for (let j = 0; j < elLines.children.length; j++) elLines.children[j].style.opacity = Math.max(0, Math.min(1, (lt - (b.lines[j].at ?? 250))/300));
   // menus
   if (b.menu){ const m=b.menu, m0=$('m0'), m1=$('m1'); const vis = lt>=m.at && lt<m.end;
     m0.style.opacity = vis?1:0; if (m1) m1.style.opacity = (vis && lt>=m.at+550)?1:0;
@@ -688,6 +1038,7 @@ function tick(ts){
   const dt = lastTs ? Math.min(100, ts-lastTs) : 0; lastTs = ts; wall += dt;
   if (playing && !waiting){ t += dt*speed; if (t >= TOTAL-1){ t = TOTAL-1; } }
   render(false);
+  if (playing && !waiting && curI !== seenBeat && t - beats[curI].t0 > 900){ seenBeat = curI; markSeen(curI); }   // quick list: tick off what has been watched
   requestAnimationFrame(tick);
 }
 function setPlay(p){ playing = p; $('play').textContent = p ? '❚❚' : '▶︎'; $('paused').classList.toggle('on', !p); stage.classList.toggle('is-paused', !p); }
@@ -716,8 +1067,74 @@ $('speed').onclick = () => spm.classList.toggle('on');
 // a tap elsewhere only closes the list (it must not also toggle play)
 document.addEventListener('click', e => { if (spm.classList.contains('on') && !e.target.closest('.spd')){ spm.classList.remove('on'); e.stopPropagation(); e.preventDefault(); } }, true);
 { let v = 1; try { v = +localStorage.getItem('bm_speed') || 1; } catch(e){} setSpeed(SP.includes(v) ? v : 1); }
-addEventListener('keydown', e => { if (e.key==='>' || e.key==='<'){ const i = SP.indexOf(speed) + (e.key==='>' ? 1 : -1); if (SP[i]) setSpeed(SP[i]); } else if (e.key==='Escape') spm.classList.remove('on'); else if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight'){ e.preventDefault(); e.shiftKey ? $('next').onclick() : skip(5); } else if (e.code==='ArrowLeft'){ e.preventDefault(); e.shiftKey ? $('prev').onclick() : skip(-5); } });
-window.__manual = { seek, setPlay, fit, skip, get playing(){return playing;}, get speed(){return speed;}, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
+addEventListener('keydown', e => { if (e.key==='>' || e.key==='<'){ const i = SP.indexOf(speed) + (e.key==='>' ? 1 : -1); if (SP[i]) setSpeed(SP[i]); } else if (e.key==='Escape'){ spm.classList.remove('on'); openDrawer(false); } else if (e.key==='q' || e.key==='Q'){ openDrawer(!drawer.classList.contains('on')); } else if (e.code==='Space'){ e.preventDefault(); $('play').onclick(); } else if (e.code==='ArrowRight'){ e.preventDefault(); e.shiftKey ? $('next').onclick() : skip(5); } else if (e.code==='ArrowLeft'){ e.preventDefault(); e.shiftKey ? $('prev').onclick() : skip(-5); } });
+// ---------- quick list drawer: scenarios + every operation taught so far ----------
+const drawer = $('drawer'), dbody = $('dbody');
+let SEEN = new Set(); try { SEEN = new Set(JSON.parse(localStorage.getItem('bm_seen') || '[]')); } catch(e){}
+const featBeat = {}, beatFeats = {};   // this scenario: feature id -> first beat index, beat index -> feature ids
+FEATS.forEach(f => { if (f.s !== SC.id) return; beats.forEach((b,i) => { if (b.cap[0] !== f.at) return; if (!(f.id in featBeat)) featBeat[f.id] = i; (beatFeats[i] = beatFeats[i] || []).push(f.id); }); });
+const keysHTML = k => !k ? '' : k.split(' > ').map(seq => seq.split('+').map(x => x.startsWith('m:') ? `<kbd class="m">${x.slice(2)}</kbd>` : `<kbd>${x}</kbd>`).join('+')).join('<span>›</span>');
+const no2 = i => String(i+1).padStart(2,'0');
+const NEXT = LIST[SI+1];
+function drawDrawer(){
+  const ja = LANG==='ja';
+  $('dttl').textContent = ja ? 'クイック一覧' : '퀵 일람'; $('dtabtx').textContent = ja ? '一覧' : '일람';
+  $('dtab').title = ja ? '覚えた操作の一覧 (Q)' : '배운 기능 일람 (Q)'; $('dx').title = ja ? '閉じる (Esc)' : '닫기 (Esc)';
+  $('nextsc').innerHTML = NEXT ? (ja ? `次のシナリオ<small>${NEXT.jp}</small>` : `다음 시나리오<small>${NEXT.ko}</small>`) + '<span>→</span>' : (ja ? '覚えた操作の一覧を見る' : '배운 기능 일람 보기') + '<span>‹</span>';
+  let h = `<div class="dsub">シナリオ${ja?'':' · 시나리오'}</div><div class="sclist">` + LIST.map((s,i)=>`<button type="button" class="scitem${s===SC?' on':''}" data-s="${s.id}"><span class="n">${no2(i)}</span><span class="t">${s.jp}${ja?'':`<small>${s.ko}</small>`}</span>${s===SC?`<span class="now">${ja?'再生中':'재생 중'}</span>`:''}</button>`).join('') + '</div>';
+  GROUPS.forEach(g => { const fs = FEATS.filter(f => f.g === g[0]); if (!fs.length) return;
+    h += `<div class="dsub">${g[1]}${ja?'':' · '+g[2]}</div>` + fs.map(f => `<button type="button" class="frow" data-id="${f.id}"><span class="fk">${keysHTML(f.k)}</span><span class="ft">${f.jp}<small>${ja?f.ja:f.ko}</small></span><span class="fs"><span class="fb">${no2(LIST.findIndex(s=>s.id===f.s))}</span><i class="fc"></i></span></button>`).join(''); });
+  h += `<div class="dfoot"><span>${ja?'行を押すと、その説明の場面へ移動します。チェックは再生して見た操作です。':'줄을 누르면 그 설명 장면으로 이동합니다. 체크는 재생해서 본 조작이에요.'}</span><button type="button" id="dreset">${ja?'記録を消す':'기록 지우기'}</button></div>`;
+  dbody.innerHTML = h; markRows();
+}
+function markRows(){
+  let n = 0; const here = beatFeats[curI] || [];
+  for (const r of dbody.querySelectorAll('.frow')){ const id = r.dataset.id, s = SEEN.has(id); if (s) n++; r.classList.toggle('seen', s); r.classList.toggle('cur', here.includes(id)); }
+  $('dcount').innerHTML = `${LANG==='ja'?'見た操作':'본 기능'} <em>${n}</em> / ${FEATS.length}`;
+}
+function markSeen(i){
+  let ch = false; (beatFeats[i]||[]).forEach(id => { if (!SEEN.has(id)){ SEEN.add(id); ch = true; } });
+  if (ch){ try { localStorage.setItem('bm_seen', JSON.stringify([...SEEN])); } catch(e){} markRows(); }
+}
+function openDrawer(on){
+  drawer.classList.toggle('on', on); $('dpanel').setAttribute('aria-hidden', String(!on)); $('dtab').setAttribute('aria-expanded', String(on));
+  if (on){ const r = dbody.querySelector('.frow.cur'); if (r) dbody.scrollTop = Math.max(0, r.offsetTop - dbody.clientHeight*.4); }
+}
+function goScenario(id, tt){
+  try { localStorage.setItem('bm_s', id); } catch(e){}
+  const q = new URLSearchParams(location.search); q.set('s', id); if (tt > 0) q.set('t', Math.round(tt)); else q.delete('t');
+  location.search = q.toString();
+}
+let panEnd = 0;
+dbody.addEventListener('click', e => {
+  if (performance.now() - panEnd < 350) return;
+  const sc = e.target.closest('.scitem'); if (sc){ if (sc.dataset.s !== SC.id) goScenario(sc.dataset.s); return; }
+  const rs = e.target.closest('#dreset');
+  if (rs){ if (rs.dataset.arm){ SEEN.clear(); try { localStorage.removeItem('bm_seen'); } catch(e){} seenBeat = -1; drawDrawer(); }
+    else { rs.dataset.arm = 1; rs.textContent = LANG==='ja' ? 'もう一度押すと消えます' : '한 번 더 누르면 지워져요'; setTimeout(() => { if (rs.isConnected){ delete rs.dataset.arm; rs.textContent = LANG==='ja' ? '記録を消す' : '기록 지우기'; } }, 2600); }
+    return; }
+  const r = e.target.closest('.frow'); if (!r) return; const f = FEATS.find(x => x.id === r.dataset.id);
+  if (f.s !== SC.id){ goScenario(f.s, startOf[f.s+'|'+f.at]); return; }
+  if (featBeat[f.id] == null) return;
+  seek(beats[featBeat[f.id]].t0); setPlay(true); if (document.body.classList.contains('compact')) openDrawer(false);
+});
+$('dtab').onclick = () => openDrawer(!drawer.classList.contains('on'));
+$('dx').onclick = () => openDrawer(false);
+$('scbtn').onclick = () => { openDrawer(true); dbody.scrollTop = 0; };
+$('nextsc').onclick = e => { e.stopPropagation(); if (NEXT) goScenario(NEXT.id); else openDrawer(true); };
+// phone: a tap outside the open list only closes it
+document.addEventListener('click', e => { if (drawer.classList.contains('on') && document.body.classList.contains('compact') && !e.target.closest('.drawer')){ openDrawer(false); e.stopPropagation(); e.preventDefault(); } }, true);
+// phone held upright: the app is turned 90°, so the list is dragged by hand (content "down" = screen "left")
+{ let pan = null, vel = 0, raf = 0;
+  dbody.addEventListener('touchstart', e => { if (!ROT) return; const p = e.touches[0]; cancelAnimationFrame(raf); vel = 0; pan = {x:p.clientX, top:dbody.scrollTop, lx:p.clientX, lt:e.timeStamp, moved:false}; }, {passive:true});
+  dbody.addEventListener('touchmove', e => { if (!ROT || !pan) return; const p = e.touches[0], d = p.clientX - pan.x; if (Math.abs(d) > 6) pan.moved = true;
+    dbody.scrollTop = pan.top + d; const dt = Math.max(1, e.timeStamp - pan.lt); vel = .7*vel + .3*(p.clientX - pan.lx)/dt; pan.lx = p.clientX; pan.lt = e.timeStamp; e.preventDefault(); }, {passive:false});
+  const end = () => { if (!pan) return; const moved = pan.moved; pan = null; if (!moved) return; panEnd = performance.now();
+    const step = () => { dbody.scrollTop += vel*16; vel *= .93; if (Math.abs(vel) > .03) raf = requestAnimationFrame(step); }; step(); };
+  dbody.addEventListener('touchend', end); dbody.addEventListener('touchcancel', end);
+}
+drawReady = true; applyLang();
+window.__manual = { openDrawer, LIST, SC, FEATS, GROUPS, startOf, get seen(){return [...SEEN];}, seek, setPlay, fit, skip, get playing(){return playing;}, get speed(){return speed;}, get FS(){return FS;}, get t(){return t;}, TOTAL, SCENES, beats, JA, SUBJA, get lang(){return LANG;} };
 
 preload().then(() => { $('loader').classList.add('off'); render(true); requestAnimationFrame(tick); });
 })();
